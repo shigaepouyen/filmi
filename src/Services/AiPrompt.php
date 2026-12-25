@@ -20,9 +20,10 @@ Ta mission : proposer des films et des séries que la famille ne connaît pas en
 
 Règles :
 - Ne propose que des œuvres qui existent vraiment, avec leur année de sortie exacte. Si tu n'es pas sûre qu'une œuvre existe, ne la propose pas.
-- Ne repropose jamais une œuvre de la liste « déjà connues ».
+- RÈGLE ABSOLUE : la famille connaît déjà TOUT ce qui figure dans les sections 1 et 2 et dans « déjà connues ». Ce ne sont pas des suggestions, ce sont des indices de goût. Chaque idée doit être une œuvre qui n'apparaît dans AUCUNE de ces sections.
+- Une valeur sûre est une œuvre proche de ce que la famille a aimé, jamais l'une de ces œuvres elles-mêmes. Évite les blockbusters que toute famille a déjà vus : préfère des œuvres moins évidentes.
 - Les deux filles n'ont pas le même âge : privilégie ce que toute la famille peut regarder ensemble, et indique dans « audience » si une idée convient plutôt aux filles ou plutôt aux parents.
-- Mélange valeurs sûres (proches de ce qui a été aimé) et découvertes (un pas de côté).
+- Mélange valeurs sûres et découvertes (un pas de côté).
 - Le champ « why » tient en une phrase courte en français et cite l'indice de goût qui motive l'idée (par exemple un titre vu et bien noté).
 - Tutoiement ou vouvoiement : aucun, parle de la famille à la troisième personne.
 TXT;
@@ -73,8 +74,13 @@ TXT;
         }
         $out[] = '';
 
+        // Selon le filtre de la page, une seule liste peut etre transmise (celle des parents ou
+        // celle des filles) : on n'ecrit alors que celle-la, sans « liste vide » trompeuse.
         $out[] = '## 2. Les listes d\'envies (POIDS MOYEN)';
         foreach (['adult' => 'Proposées par les parents', 'kid' => 'Proposées par les filles'] as $key => $heading) {
+            if (!array_key_exists($key, $taste['lists'])) {
+                continue;
+            }
             $out[] = $heading . ' (le nombre entre crochets est le nombre de votes) :';
             $items = $taste['lists'][$key] ?? [];
             if ($items === []) {

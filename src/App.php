@@ -44,7 +44,9 @@ final class App
         $this->tmdb = new TmdbService(
             (string) Config::get('tmdb_api_key'),
             (string) Config::get('tmdb_language'),
-            (string) Config::get('tmdb_region')
+            (string) Config::get('tmdb_region'),
+            null,
+            [\App\Services\YoutubeEmbedCheck::class, 'isEmbeddable']
         );
         $this->suggestions = new SuggestionRepository($db);
         $this->popcorn = new AiSuggestionService(
@@ -53,7 +55,8 @@ final class App
             new TasteRepository($db, $this->profiles),
             $this->suggestions,
             $this->movies,
-            $this->settings
+            $this->settings,
+            (string) Config::get('gemini_retry_model') ?: null
         );
     }
 

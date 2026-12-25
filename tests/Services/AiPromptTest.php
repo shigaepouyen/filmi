@@ -48,4 +48,35 @@ class AiPromptTest extends TestCase
         $this->assertSame(['all', 'kid', 'adult'], $item['audience']['enum']);
         $this->assertSame(['safe', 'discovery'], $item['bet']['enum']);
     }
+
+    public function testSystemPromptForbidsRepeatingAnythingTheFamilyAlreadyKnows(): void
+    {
+        // Sans cette regle ferme, un modele leger renvoyait huit films deja en liste sur huit.
+        $this->assertStringContainsString('RÈGLE ABSOLUE', AiPrompt::SYSTEM);
+        $this->assertStringContainsString('AUCUNE de ces sections', AiPrompt::SYSTEM);
+        $this->assertStringContainsString("jamais l'une de ces œuvres elles-mêmes", AiPrompt::SYSTEM);
+    }
+
+    public function testThePromptIsTheSameWhateverListFeedsIt(): void
+    {
+        $text = AiPrompt::user($this->taste(false), [], 8);
+
+        // Aucune orientation adultes / enfants : le filtre de la page ne change que les donnees.
+        $this->assertStringNotContainsString('UNIQUEMENT', $text);
+        $this->assertStringNotContainsString('Pour qui chercher', $text);
+        $this->assertStringNotContainsString('PRIORITAIRE', $text);
+        $this->assertStringNotContainsString('UNIQUEMENT', AiPrompt::SYSTEM);
+    }
+
+    public function testOnlyTheListsThatWereGivenAreWritten(): void
+    {
+        $taste = $this->taste(false);
+        unset($taste['lists']['kid']);
+
+        $text = AiPrompt::user($taste, [], 8);
+
+        $this->assertStringContainsString('Proposées par les parents', $text);
+        $this->assertStringNotContainsString('Proposées par les filles', $text);
+        $this->assertStringNotContainsString('liste vide', $text, 'une liste non transmise n\'est pas une liste vide');
+    }
 }
